@@ -1,0 +1,126 @@
+const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:3000';
+const defaultOptions = {
+  headers: {
+    'Content-Type': 'application/json',
+  },
+  credentials: 'include',
+};
+
+async function apiRequest(path, options) {
+  let response;
+
+  try {
+    response = await fetch(`${API_BASE}${path}`, options);
+  } catch (error) {
+    throw new Error(error.message || 'Unable to connect to the server');
+  }
+
+  const contentType = response.headers.get('content-type');
+  let body = {};
+
+  if (contentType?.includes('application/json')) {
+    body = await response.json();
+  }
+
+  if (!response.ok) {
+    throw new Error(body.message || `Request failed with status ${response.status}`);
+  }
+
+  return body;
+}
+
+export async function registerUser(name, email, password, collegeId, prn) {
+  return apiRequest('/auth/register', {
+    ...defaultOptions,
+    method: 'POST',
+    body: JSON.stringify({ name, email, password, collegeId, prn }),
+  });
+}
+
+export async function loginUser(email, password) {
+  return apiRequest('/auth/login', {
+    ...defaultOptions,
+    method: 'POST',
+    body: JSON.stringify({ email, password }),
+  });
+}
+
+export async function logoutUser() {
+  return apiRequest('/auth/logout', {
+    ...defaultOptions,
+    method: 'POST',
+  });
+}
+
+export async function loginCollege(email, password) {
+  return apiRequest('/college/login', {
+    ...defaultOptions,
+    method: 'POST',
+    body: JSON.stringify({ email, password }),
+  });
+}
+
+export async function getAllColleges() {
+  return apiRequest('/admin/colleges', {
+    ...defaultOptions,
+    method: 'GET',
+  });
+}
+
+export async function getHodTeachers() {
+  return apiRequest('/college/hods', {
+    ...defaultOptions,
+    method: 'GET',
+  });
+}
+
+export async function getDepartments(collegeId) {
+  return apiRequest(`/college/departments/${collegeId}`, {
+    ...defaultOptions,
+    method: 'GET',
+  });
+}
+
+export async function addCollege(payload) {
+  return apiRequest('/admin/addCollege', {
+    ...defaultOptions,
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function deleteCollege(collegeId) {
+  return apiRequest(`/admin/deleteCollege/${collegeId}`, {
+    ...defaultOptions,
+    method: 'DELETE',
+  });
+}
+
+export async function addDepartment(payload) {
+  return apiRequest('/college/addDepartment', {
+    ...defaultOptions,
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function deleteDepartment(departmentId) {
+  return apiRequest(`/college/deleteDepartment/${departmentId}`, {
+    ...defaultOptions,
+    method: 'DELETE',
+  });
+}
+
+export async function pendingStudentsApprovals(collegeId) {
+  return apiRequest(`/teacher/pending-approvals/${collegeId}`, {
+    ...defaultOptions,
+    method: 'GET',
+  });
+}
+
+export async function handleApproveStudent(studentId) {
+  return apiRequest(`/teacher/approveStudent/${studentId}`, {
+    ...defaultOptions,
+    method: 'GET',
+  });
+}
