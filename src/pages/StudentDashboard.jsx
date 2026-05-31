@@ -1,6 +1,12 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 export default function StudentDashboard() {
+  const navigate = useNavigate();
+
+  const handleApplyForInternship = () => {
+    navigate('/apply-internship');
+  }
+
   return (
     <main className="student-dashboard-shell">
       <aside className="dashboard-sidebar">
@@ -32,21 +38,11 @@ export default function StudentDashboard() {
         </header>
 
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          <article className="rounded-2xl border border-slate-700 bg-slate-900/80 p-5 text-slate-100 shadow-xl">
-            <p className="text-sm text-sky-200">Current Status</p>
-            <h2 className="mt-2 text-xl font-semibold">Active Internship</h2>
-            <p className="mt-1 text-slate-300">Your training progress is up to date.</p>
-          </article>
-          <article className="rounded-2xl border border-slate-700 bg-slate-900/80 p-5 text-slate-100 shadow-xl">
-            <p className="text-sm text-sky-200">Daily Diary</p>
-            <h2 className="mt-2 text-xl font-semibold">3 New Entries</h2>
-            <p className="mt-1 text-slate-300">Keep your log updated for approval.</p>
-          </article>
-          <article className="rounded-2xl border border-slate-700 bg-slate-900/80 p-5 text-slate-100 shadow-xl">
-            <p className="text-sm text-sky-200">Announcements</p>
-            <h2 className="mt-2 text-xl font-semibold">2 New Updates</h2>
-            <p className="mt-1 text-slate-300">Check the latest college notices here.</p>
-          </article>
+        <button type="button" 
+          onClick={handleApplyForInternship}
+          >
+          Apply for Internship  
+        </button>
         </div>
       </section>
     </main>

@@ -5,6 +5,7 @@ import LoginPage from './pages/LoginPage';
 import SignupPage from './pages/SignupPage';
 import StudentDashboard from './pages/StudentDashboard';
 import StudentProfile from './pages/StudentProfile';
+import ApplyForIntershipPage from './pages/ApplyForIntershipPage';
 import TeacherDashboard from './pages/TeacherDashboard';
 import AdminDashboard from './pages/AdminDashboard';
 import CollegeLoginPage from './pages/CollegeLoginPage';
@@ -41,6 +42,14 @@ function AppRoutes() {
         element={
           <PrivateRoute>
             <StudentProfile />
+          </PrivateRoute>
+        }
+      />
+      <Route
+        path="/apply-internship"
+        element={
+          <PrivateRoute>
+            <ApplyForIntershipPage />
           </PrivateRoute>
         }
       />

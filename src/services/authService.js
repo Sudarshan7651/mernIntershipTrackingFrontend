@@ -124,3 +124,18 @@ export async function handleApproveStudent(studentId) {
     method: 'GET',
   });
 }
+
+export async function currentUser() {
+  return apiRequest('/auth/me', {
+    ...defaultOptions,
+    method: 'GET',
+  });
+}
+
+export async function applyforInternship(data) {
+  return apiRequest('/student/applyInternship', {
+    ...defaultOptions,
+    method: 'POST',
+    body: JSON.stringify(data),
+  });
+}
