@@ -133,9 +133,19 @@ export async function currentUser() {
 }
 
 export async function applyforInternship(data) {
-  return apiRequest('/student/applyInternship', {
-    ...defaultOptions,
+  // Handle FormData for file upload - don't set Content-Type header
+  const isFormData = data instanceof FormData;
+  const options = {
+    credentials: 'include',
     method: 'POST',
-    body: JSON.stringify(data),
-  });
+    body: data,
+  };
+  
+  if (!isFormData) {
+    options.headers = {
+      'Content-Type': 'application/json',
+    };
+  }
+  
+  return apiRequest('/student/applyInternship', options);
 }

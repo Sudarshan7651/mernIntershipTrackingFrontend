@@ -7,7 +7,7 @@ function ApplyForInternshipPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
 
-  const userId = localStorage.getItem('userId');
+  const userId = user?._id;
 
   const [formData, setFormData] = useState({
     companyName: "",
@@ -27,28 +27,31 @@ function ApplyForInternshipPage() {
 
     setFormData((prev) => ({
       ...prev,
-      [name]: files ? files[0].name : value,
+      [name]: files ? files[0] : value,
     }));
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    // Build JSON payload (file upload handled separately later)
-    const payload = {
-        studentId: userId,
-      companyName: formData.companyName,
-      location: formData.location,
-      role: formData.role,
-      workMode: formData.workMode,
-      stipend: Number(formData.stipend) || 0,
-      startDate: formData.startDate,
-      endDate: formData.endDate,
-      description: formData.description,
-      offerLetterUrl: formData.offerLetterUrl || 'not-provided'
-    };
+    
+    // Create FormData object to handle file upload
+    const formDataToSend = new FormData();
+    formDataToSend.append('studentId', userId);
+    formDataToSend.append('companyName', formData.companyName);
+    formDataToSend.append('location', formData.location);
+    formDataToSend.append('role', formData.role);
+    formDataToSend.append('workMode', formData.workMode);
+    formDataToSend.append('stipend', Number(formData.stipend) || 0);
+    formDataToSend.append('startDate', formData.startDate);
+    formDataToSend.append('endDate', formData.endDate);
+    formDataToSend.append('description', formData.description);
+    
+    if (formData.offerLetterUrl) {
+      formDataToSend.append('offerLetterUrl', formData.offerLetterUrl);
+    }
 
     try {
-      await applyforInternship(payload);
+      await applyforInternship(formDataToSend);
 
       console.log("Application Submitted");
       alert("Internship Application Submitted Successfully");
