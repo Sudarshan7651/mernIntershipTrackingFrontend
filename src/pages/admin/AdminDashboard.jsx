@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
-import { useAuth } from '../context/AuthContext';
-import { addCollege, deleteCollege, logoutUser } from '../services/authService';
+import { useAuth } from '../../context/AuthContext';
+import { addCollege, deleteCollege, logoutUser } from '../../services/authService';
 
 const AdminDashboard = () => {
   const { user, logout } = useAuth();

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { loginCollege } from '../services/authService';
-import { useAuth } from '../context/AuthContext';
+import { loginCollege } from '../../services/authService';
+import { useAuth } from '../../context/AuthContext';
 
 export default function CollegeLoginPage() {
   const [email, setEmail] = useState('');
@@ -37,19 +37,21 @@ export default function CollegeLoginPage() {
           <div className="rounded-2xl border border-slate-700 bg-slate-900/70 p-4 text-sm text-slate-200">Manage departments, HOD assignments, and quick college operations.</div>
         </div>
         <div>
-        {error && <div className="error-box">{error}</div>}
-        <form onSubmit={handleSubmit} className="auth-form">
-          <h2 className="text-2xl font-semibold text-white">Sign in</h2>
-          <label>
-            College Email
-            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-          </label>
-          <label>
-            Password
-            <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
-          </label>
-          <button type="submit" disabled={loading}>{loading ? 'Signing in…' : 'Login as College'}</button>
-        </form>
+          {error && <div className="error-box">{error}</div>}
+          <form onSubmit={handleSubmit} className="auth-form">
+            <h2 className="text-2xl font-semibold text-white">Sign in</h2>
+            <label>
+              College Email
+              <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+            </label>
+            <label>
+              Password
+              <input type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)} required />
+            </label>
+            <button type="submit" disabled={loading}>{loading ? 'Signing in…' : 'Login as College'}</button>
+          </form>
         </div>
       </section>
     </main>

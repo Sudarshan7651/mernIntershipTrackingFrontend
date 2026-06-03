@@ -355,9 +355,6 @@ button:disabled {
   }
 }
 
-  cursor: not-allowed;
-}
-
 .form-footer,
 .link-button {
   display: block;

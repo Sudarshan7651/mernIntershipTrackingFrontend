@@ -29,6 +29,13 @@ async function apiRequest(path, options) {
   return body;
 }
 
+export async function currentUser() {
+  return apiRequest('/auth/me', {
+    ...defaultOptions,
+    method: 'GET',
+  });
+}
+
 export async function registerUser(name, email, password, collegeId, prn) {
   return apiRequest('/auth/register', {
     ...defaultOptions,
@@ -112,21 +119,14 @@ export async function deleteDepartment(departmentId) {
 }
 
 export async function pendingStudentsApprovals(collegeId) {
-  return apiRequest(`/teacher/pending-approvals/${collegeId}`, {
+  return apiRequest(`/college/pending-approvals/${collegeId}`, {
     ...defaultOptions,
     method: 'GET',
   });
 }
 
 export async function handleApproveStudent(studentId) {
-  return apiRequest(`/teacher/approveStudent/${studentId}`, {
-    ...defaultOptions,
-    method: 'GET',
-  });
-}
-
-export async function currentUser() {
-  return apiRequest('/auth/me', {
+  return apiRequest(`/college/approveStudent/${studentId}`, {
     ...defaultOptions,
     method: 'GET',
   });
@@ -148,4 +148,18 @@ export async function applyforInternship(data) {
   }
   
   return apiRequest('/student/applyInternship', options);
+}
+
+export async function alreadyApplied() {
+  return apiRequest('/student/alreadyApplied', {
+    ...defaultOptions,
+    method: 'GET',
+  });
+}
+
+export async function internshipDetails(){
+  return apiRequest('/student/internshipDetails', {
+    ...defaultOptions,
+    method: 'GET',
+  });
 }

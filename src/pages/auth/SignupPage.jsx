@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { getAllColleges, registerUser } from '../services/authService';
+import { getAllColleges, registerUser } from '../../services/authService';
 
 export default function SignupPage() {
   const [name, setName] = useState('');

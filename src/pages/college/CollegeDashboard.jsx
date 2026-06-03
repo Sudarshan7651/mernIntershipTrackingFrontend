@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../../context/AuthContext';
 import {
     logoutUser,
     addDepartment,
@@ -9,7 +9,7 @@ import {
     getHodTeachers,
     pendingStudentsApprovals,
     handleApproveStudent as approveStudentRequest
-} from '../services/authService';
+} from '../../services/authService';
 
 export default function CollegeDashboard() {
     const { user, logout } = useAuth();

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { loginUser } from '../services/authService';
-import { useAuth } from '../context/AuthContext';
+import { loginUser } from '../../services/authService';
+import { useAuth } from '../../context/AuthContext';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -28,17 +28,18 @@ export default function LoginPage() {
 
     try {
       const response = await loginUser(email, password);
-      auth.login(response.data);
-      if (response.data.role === 'teacher') {
+      const user = response.data.user;
+      auth.login(user);
+      if (user.role === 'teacher') {
         navigate('/teacher-dashboard');
         return;
-      } else if (response.data.role === 'college') {
+      } else if (user.role === 'college') {
         navigate('/college-dashboard');
         return;
-      } else if (response.data.role === 'student') {
+      } else if (user.role === 'student') {
         navigate('/student-dashboard');
         return;
-      } else if (response.data.role === 'admin') {
+      } else if (user.role === 'admin') {
         navigate('/admin-dashboard');
         return;
       }

@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
-import { logoutUser } from '../services/authService';
+import { useAuth } from '../../context/AuthContext';
+import { logoutUser } from '../../services/authService';
 
 export default function TeacherDashboard() {
   const { user, logout } = useAuth();

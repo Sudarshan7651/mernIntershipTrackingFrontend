@@ -1,16 +1,16 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import './App.css';
 import { AuthProvider, useAuth } from './context/AuthContext';
-import LoginPage from './pages/LoginPage';
-import SignupPage from './pages/SignupPage';
-import StudentDashboard from './pages/StudentDashboard';
-import StudentProfile from './pages/StudentProfile';
-import ApplyForIntershipPage from './pages/ApplyForIntershipPage';
-import TeacherDashboard from './pages/TeacherDashboard';
-import AdminDashboard from './pages/AdminDashboard';
-import CollegeLoginPage from './pages/CollegeLoginPage';
-import CollegeDashboard from './pages/CollegeDashboard';
-import NotFoundPage from './pages/NotFoundPage';
+import LoginPage from './pages/auth/LoginPage';
+import SignupPage from './pages/auth/SignupPage';
+import StudentDashboard from './pages/student/StudentDashboard';
+import StudentProfile from './pages/student/StudentProfile';
+import ApplyForIntershipPage from './pages/student/ApplyForIntershipPage';
+import TeacherDashboard from './pages/teacher/TeacherDashboard';
+import AdminDashboard from './pages/admin/AdminDashboard';
+import CollegeLoginPage from './pages/auth/CollegeLoginPage';
+import CollegeDashboard from './pages/college/CollegeDashboard';
+import NotFoundPage from './pages/shared/NotFoundPage';
 
 function PrivateRoute({ children }) {
   const { isAuthenticated, user, token } = useAuth();

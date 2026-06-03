@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
-import { applyforInternship } from "../services/authService";
+import { useAuth } from "../../context/AuthContext";
+import { applyforInternship } from "../../services/authService";
 
 function ApplyForInternshipPage() {
   const navigate = useNavigate();
@@ -30,6 +30,8 @@ function ApplyForInternshipPage() {
       [name]: files ? files[0] : value,
     }));
   };
+
+
 
   const handleSubmit = async (e) => {
     e.preventDefault();
