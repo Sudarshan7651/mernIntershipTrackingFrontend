@@ -1,4 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import './styles/globals.css';
 import './App.css';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import LoginPage from './pages/auth/LoginPage';
@@ -11,6 +12,9 @@ import AdminDashboard from './pages/admin/AdminDashboard';
 import CollegeLoginPage from './pages/auth/CollegeLoginPage';
 import CollegeDashboard from './pages/college/CollegeDashboard';
 import NotFoundPage from './pages/shared/NotFoundPage';
+import DepartmentsCollege from './pages/college/CollegeDepartments';
+import CollegeStudents from './pages/college/CollegeStudents';
+import CollegeTeachers from './pages/college/CollegeTeachers';
 
 function PrivateRoute({ children }) {
   const { isAuthenticated, user, token } = useAuth();
@@ -29,6 +33,26 @@ function AppRoutes() {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/signup" element={<SignupPage />} />
       <Route path="/college-login" element={<CollegeLoginPage />} />
+
+      <Route path='/college-students' element={
+        <PrivateRoute>
+          <CollegeStudents />
+        </PrivateRoute>
+      }> 
+      </Route>
+
+      <Route path='/college-departments' element={
+        <PrivateRoute>
+          <DepartmentsCollege />
+        </PrivateRoute>
+      }> 
+      </Route>
+      <Route path='/college-teachers' element={
+        <PrivateRoute>
+          <CollegeTeachers />
+        </PrivateRoute>
+      }> 
+      </Route>
       <Route
         path="/student-dashboard"
         element={

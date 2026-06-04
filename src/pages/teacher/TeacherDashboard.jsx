@@ -1,6 +1,8 @@
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { logoutUser } from '../../services/authService';
+import { DashboardLayout, DashboardSidebar, DashboardHeader } from '../../components/layout';
+import { Card, Button } from '../../components/common';
 
 export default function TeacherDashboard() {
   const { user, logout } = useAuth();
@@ -16,23 +18,84 @@ export default function TeacherDashboard() {
     navigate('/login');
   };
 
-  return (
-    <main className="page-shell">
-      <section className="dashboard-card max-w-5xl rounded-3xl p-8 md:p-10">
-        <header className="mb-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div>
-            <p className="text-sm uppercase tracking-[0.25em] text-sky-200">Teacher Panel</p>
-            <h1 className="text-3xl font-bold text-white">Teacher Dashboard</h1>
-            <p className="text-slate-300">Hello, {user?.name || 'Teacher'} — manage student approvals and internship activity.</p>
-          </div>
-          <button onClick={handleLogout} className="w-auto px-4">Logout</button>
-        </header>
+  const sidebarItems = [
+    { id: 'dashboard', label: '📊 Dashboard', icon: '📊' },
+    { id: 'approvals', label: '✅ students', icon: '✅' },
+    { id: 'students', label: '👥 Students', icon: '👥' },
+    { id: 'reports', label: '📄 Reports', icon: '📄' },
+  ];
 
-        <div className="grid gap-4 md:grid-cols-2">
-          <article className="rounded-2xl border border-slate-700 bg-slate-900/80 p-5 text-slate-100">Students awaiting approval</article>
-          <article className="rounded-2xl border border-slate-700 bg-slate-900/80 p-5 text-slate-100">Upcoming internship reviews</article>
-        </div>
-      </section>
-    </main>
+  const handleSidebarClick = (id) => {
+    // Navigation can be added later
+  };
+
+  const sidebar = (
+    <DashboardSidebar
+      items={sidebarItems}
+      activeItem="dashboard"
+      onItemClick={handleSidebarClick}
+      brandName="Teacher Portal"
+      brandSubtitle="Internship Management"
+      footer={
+        <Button
+          variant="danger"
+          className="btn-block"
+          onClick={handleLogout}
+        >
+          🚪 Logout
+        </Button>
+      }
+    />
+  );
+
+  const header = (
+    <DashboardHeader
+      title={`Welcome, ${user?.name || 'Teacher'}`}
+      subtitle="Manage student approvals and internship activity"
+      userInfo={{
+        name: user?.name || 'Teacher',
+        role: 'Teacher',
+        avatar: '👨‍🏫'
+      }}
+    />
+  );
+
+  return (
+    <DashboardLayout sidebar={sidebar} header={header}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 'var(--spacing-lg)' }}>
+        <Card>
+          <div style={{ fontSize: '2rem', marginBottom: 'var(--spacing-md)' }}>⏳</div>
+          <h3 style={{ marginBottom: 'var(--spacing-sm)' }}>Pending Approvals</h3>
+          <p className="text-secondary" style={{ marginBottom: 'var(--spacing-lg)' }}>
+            Students awaiting your approval for internship applications
+          </p>
+          <Button variant="primary" disabled>
+            View Pending (Coming Soon)
+          </Button>
+        </Card>
+
+        <Card>
+          <div style={{ fontSize: '2rem', marginBottom: 'var(--spacing-md)' }}>📅</div>
+          <h3 style={{ marginBottom: 'var(--spacing-sm)' }}>Upcoming Reviews</h3>
+          <p className="text-secondary" style={{ marginBottom: 'var(--spacing-lg)' }}>
+            Scheduled internship reviews and check-ins
+          </p>
+          <Button variant="primary" disabled>
+            View Reviews (Coming Soon)
+          </Button>
+        </Card>
+
+        <Card>
+          <div style={{ fontSize: '2rem', marginBottom: 'var(--spacing-md)' }}>📊</div>
+          <h3 style={{ marginBottom: 'var(--spacing-sm)' }}>Statistics</h3>
+          <p className="text-secondary" style={{ marginBottom: 'var(--spacing-lg)' }}>
+            View overall internship statistics and reports
+          </p>
+          <Button variant="primary" disabled>
+            View Stats (Coming Soon)
+          </Button>
+        </Card>
+      </div>
+    </DashboardLayout>
   );
 }

@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { getAllColleges, registerUser } from '../../services/authService';
+import { AuthLayout } from '../../components/layout';
+import { Button, Alert } from '../../components/common';
+import { FormInput, FormSelect } from '../../components/forms';
 
 export default function SignupPage() {
   const [name, setName] = useState('');
@@ -44,73 +47,82 @@ export default function SignupPage() {
     }
   };
 
+  const collegeOptions = colleges.map((college) => ({
+    value: college._id,
+    label: `${college.name} (${college.code})`
+  }));
+
   return (
-    <main className="page-shell">
-      <section className="auth-card">
-        <h1>Create account</h1>
-        <p>Register as a student or teacher account.</p>
-        {error && <div className="error-box">{error}</div>}
-        <form onSubmit={handleSubmit} className="auth-form">
-          <label>
-            Name
-            <input
-              type="text"
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              required
-            />
-          </label>
-          <label>
-            Email
-            <input
-              type="email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              required
-            />
-          </label>
-          <label>
-            PRN
-            <input
-              type="text"
-              value={prn}
-              onChange={(event) => setPrn(event.target.value)}
-              required
-            />
-          </label>
-          <label>
-            Password
-            <input
-              type="password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              required
-              minLength={6}
-            />
-          </label>
-          <label>
-            College
-            <select
-              value={collegeId}
-              onChange={(event) => setCollegeId(event.target.value)}
-              required
-            >
-              <option value="">Select your college</option>
-              {colleges.map((college) => (
-                <option key={college._id} value={college._id}>
-                  {college.name} ({college.code})
-                </option>
-              ))}
-            </select>
-          </label>
-          <button type="submit" disabled={loading}>
+    <AuthLayout
+      title="Create account"
+      subtitle="Register as a student to get started."
+    >
+      <div>
+        {error && <Alert type="error" title="Error" children={error} />}
+        
+        <form onSubmit={handleSubmit} className="flex flex-column gap-md">
+          <FormInput
+            label="Full Name"
+            type="text"
+            placeholder="Enter your full name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            required
+          />
+
+          <FormInput
+            label="Email"
+            type="email"
+            placeholder="Enter your email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+
+          <FormInput
+            label="PRN (Student Registration Number)"
+            type="text"
+            placeholder="Enter your PRN"
+            value={prn}
+            onChange={(e) => setPrn(e.target.value)}
+            required
+          />
+
+          <FormSelect
+            label="College"
+            placeholder="Select your college"
+            options={collegeOptions}
+            value={collegeId}
+            onChange={(e) => setCollegeId(e.target.value)}
+            required
+          />
+
+          <FormInput
+            label="Password"
+            type="password"
+            placeholder="Create a password (min 6 characters)"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+            minLength={6}
+          />
+
+          <Button 
+            type="submit"
+            variant="primary"
+            className="btn-block"
+            disabled={loading}
+          >
             {loading ? 'Creating account…' : 'Sign up'}
-          </button>
+          </Button>
         </form>
-        <p className="form-footer">
-          Already have an account? <Link to="/login">Log in</Link>
-        </p>
-      </section>
-    </main>
+
+        <div className="text-center mt-lg">
+          <p className="text-sm text-muted">
+            Already have an account? <Link to="/login">Log in here</Link>
+          </p>
+        </div>
+      </div>
+    </AuthLayout>
   );
 }

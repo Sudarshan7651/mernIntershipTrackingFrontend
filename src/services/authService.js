@@ -163,3 +163,25 @@ export async function internshipDetails(){
     method: 'GET',
   });
 }
+
+export async function courseAvailable(){
+  return apiRequest('/student/courseAvailable', {
+    ...defaultOptions,
+    method: 'GET',
+  });
+}
+
+export async function addcourse(courseId) {
+  return apiRequest('/student/addCourse', {
+    ...defaultOptions,
+    method: 'POST',
+    body: JSON.stringify({ courseId }),
+  });
+}
+
+export async function pursuingcourse(){
+  return apiRequest('/student/pursuingcourse', {
+    ...defaultOptions,
+    method: 'GET',
+  });
+}

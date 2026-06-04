@@ -1,7 +1,10 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { applyforInternship } from "../../services/authService";
+import { DashboardLayout, DashboardSidebar, DashboardHeader } from "../../components/layout";
+import { Card, Button, Alert } from "../../components/common";
+import { FormInput, FormSelect, FormTextarea } from "../../components/forms";
 
 function ApplyForInternshipPage() {
   const navigate = useNavigate();
@@ -22,6 +25,10 @@ function ApplyForInternshipPage() {
     studentId: userId
   });
 
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+  const [loading, setLoading] = useState(false);
+
   const handleChange = (e) => {
     const { name, value, files } = e.target;
 
@@ -35,8 +42,10 @@ function ApplyForInternshipPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setError("");
+    setSuccess("");
+    setLoading(true);
     
-    // Create FormData object to handle file upload
     const formDataToSend = new FormData();
     formDataToSend.append('studentId', userId);
     formDataToSend.append('companyName', formData.companyName);
@@ -54,166 +63,204 @@ function ApplyForInternshipPage() {
 
     try {
       await applyforInternship(formDataToSend);
-
-      console.log("Application Submitted");
-      alert("Internship Application Submitted Successfully");
-      navigate('/student-dashboard');
-    } catch (error) {
-      console.error(error);
-      alert("Failed to submit application");
+      setSuccess("Internship Application Submitted Successfully!");
+      setTimeout(() => navigate('/student-dashboard'), 2000);
+    } catch (err) {
+      setError(err.message || "Failed to submit application");
+    } finally {
+      setLoading(false);
     }
   };
 
+  const sidebarItems = [
+    { id: 'dashboard', label: '📊 Dashboard', icon: '📊' },
+    { id: 'profile', label: '👤 My Profile', icon: '👤' },
+    { id: 'diary', label: '📖 Daily Diary', icon: '📖' },
+    { id: 'announcements', label: '📢 Announcements', icon: '📢' },
+  ];
+
+  const handleSidebarClick = (id) => {
+    if (id === 'dashboard') navigate('/student-dashboard');
+  };
+
+  const sidebar = (
+    <DashboardSidebar
+      items={sidebarItems}
+      activeItem="dashboard"
+      onItemClick={handleSidebarClick}
+      brandName="Student Portal"
+      brandSubtitle="Internship Management"
+      footer={
+        <Button
+          variant="secondary"
+          className="btn-block"
+          onClick={() => navigate('/student-dashboard')}
+        >
+          ← Back to Dashboard
+        </Button>
+      }
+    />
+  );
+
+  const header = (
+    <DashboardHeader
+      title="Apply for Internship"
+      subtitle="Share your internship details and attach your offer letter"
+      userInfo={{
+        name: user?.name || 'Student',
+        role: 'Student',
+        avatar: '👤'
+      }}
+    />
+  );
+
   return (
-    <div className="page-shell">
-      <div className="dashboard-card apply-card">
-        <header className="page-header">
-          <div>
-            <p className="eyebrow">Internship Application</p>
-            <h1>Apply for Internship</h1>
-            <p className="text-muted">
-              Share your internship details and attach your offer letter to complete the application.
-            </p>
-          </div>
-          <div className="header-actions">
-            <button
-              type="button"
-              className="btn secondary-btn"
-              onClick={() => navigate('/student-dashboard')}
-            >
-              Back to Dashboard
-            </button>
-          </div>
-        </header>
+    <DashboardLayout sidebar={sidebar} header={header}>
+      {error && <Alert type="error" title="Error" children={error} />}
+      {success && <Alert type="success" title="Success" children={success} />}
 
-        <div className="section-card">
-          <div className="section-heading">
-            <h2>Student Information</h2>
-            <p className="section-description">
-              Your profile details are pre-filled for convenience.
-            </p>
-          </div>
-
-          <div className="info-grid">
-            <div className="form-field">
-              <label>Full Name</label>
-              <input type="text" value={user.name} disabled />
-            </div>
-            <div className="form-field">
-              <label>Email</label>
-              <input type="email" value={user.email} disabled />
-            </div>
-          </div>
+      {/* Student Information Card */}
+      <Card header={<h3 style={{ margin: 0 }}>Your Information</h3>}>
+        <div className="grid-2">
+          <FormInput
+            label="Full Name"
+            type="text"
+            value={user?.name}
+            disabled
+          />
+          <FormInput
+            label="Email"
+            type="email"
+            value={user?.email}
+            disabled
+          />
         </div>
+      </Card>
 
-        <form className="auth-form" onSubmit={handleSubmit}>
-          <div className="section-heading">
-            <h2>Internship Details</h2>
-            <p className="section-description">
-              Provide the company and internship information below.
-            </p>
+      {/* Application Form Card */}
+      <Card header={<h3 style={{ margin: 0 }}>Internship Details</h3>}>
+        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-lg)' }}>
+          <div className="grid-2">
+            <FormInput
+              label="Company Name"
+              type="text"
+              placeholder="Enter company name"
+              name="companyName"
+              value={formData.companyName}
+              onChange={handleChange}
+              required
+            />
+            <FormInput
+              label="Company Location"
+              type="text"
+              placeholder="Enter company location"
+              name="location"
+              value={formData.location}
+              onChange={handleChange}
+              required
+            />
           </div>
 
-          <div className="field-grid">
-            <div className="form-field">
-              <label>Company Name *</label>
-              <input
-                type="text"
-                name="companyName"
-                value={formData.companyName}
-                onChange={handleChange}
-                required
-              />
-            </div>
-            <div className="form-field">
-              <label>Company Location *</label>
-              <input
-                type="text"
-                name="location"
-                value={formData.location}
-                onChange={handleChange}
-                required
-              />
-            </div>
-            <div className="form-field">
-              <label>Internship Role *</label>
-              <input
-                type="text"
-                name="role"
-                value={formData.role}
-                onChange={handleChange}
-                required
-              />
-            </div>
-            <div className="form-field">
-              <label>Work Mode *</label>
-              <select
-                name="workMode"
-                value={formData.workMode}
-                onChange={handleChange}
-              >
-                <option value="Remote">Remote</option>
-                <option value="Hybrid">Hybrid</option>
-                <option value="Onsite">Onsite</option>
-              </select>
-            </div>
-            <div className="form-field">
-              <label>Stipend (₹)</label>
-              <input
-                type="number"
-                name="stipend"
-                value={formData.stipend}
-                onChange={handleChange}
-              />
-            </div>
-            <div className="form-field">
-              <label>Start Date *</label>
-              <input
-                type="date"
-                name="startDate"
-                value={formData.startDate}
-                onChange={handleChange}
-                required
-              />
-            </div>
-            <div className="form-field">
-              <label>End Date *</label>
-              <input
-                type="date"
-                name="endDate"
-                value={formData.endDate}
-                onChange={handleChange}
-                required
-              />
-            </div>
-            <div className="form-field form-field-full">
-              <label>Internship Description</label>
-              <textarea
-                rows="5"
-                name="description"
-                value={formData.description}
-                onChange={handleChange}
-                placeholder="Describe the role, responsibilities, and learning goals..."
-              />
-            </div>
-            <div className="form-field form-field-full">
-              <label>Upload Offer Letter *</label>
-              <input
-                type="file"
-                name="offerLetterUrl"
-                accept=".pdf,.jpg,.jpeg,.png"
-                onChange={handleChange}
-                required
-              />
-            </div>
+          <div className="grid-2">
+            <FormInput
+              label="Internship Role"
+              type="text"
+              placeholder="e.g., Software Engineer, Data Analyst"
+              name="role"
+              value={formData.role}
+              onChange={handleChange}
+              required
+            />
+            <FormSelect
+              label="Work Mode"
+              name="workMode"
+              options={[
+                { value: 'Remote', label: 'Remote' },
+                { value: 'Hybrid', label: 'Hybrid' },
+                { value: 'Onsite', label: 'Onsite' }
+              ]}
+              value={formData.workMode}
+              onChange={handleChange}
+            />
           </div>
 
-          <div className="button-row">
-            <button type="submit">Submit Application</button>
+          <div className="grid-2">
+            <FormInput
+              label="Stipend (₹)"
+              type="number"
+              placeholder="Enter monthly stipend"
+              name="stipend"
+              value={formData.stipend}
+              onChange={handleChange}
+            />
+            <div></div>
+          </div>
+
+          <div className="grid-2">
+            <FormInput
+              label="Start Date"
+              type="date"
+              name="startDate"
+              value={formData.startDate}
+              onChange={handleChange}
+              required
+            />
+            <FormInput
+              label="End Date"
+              type="date"
+              name="endDate"
+              value={formData.endDate}
+              onChange={handleChange}
+              required
+            />
+          </div>
+
+          <FormTextarea
+            label="Internship Description"
+            placeholder="Describe the role, responsibilities, and learning goals..."
+            name="description"
+            value={formData.description}
+            onChange={handleChange}
+            rows={5}
+          />
+
+          <div className="form-group">
+            <label className="form-label required">Offer Letter (PDF/JPG/PNG)</label>
+            <input
+              type="file"
+              name="offerLetterUrl"
+              accept=".pdf,.jpg,.jpeg,.png"
+              onChange={handleChange}
+              required
+              style={{
+                padding: 'var(--spacing-md)',
+                border: '2px dashed var(--border-color)',
+                borderRadius: 'var(--radius-lg)',
+                cursor: 'pointer'
+              }}
+            />
+          </div>
+
+          <div style={{ display: 'flex', gap: 'var(--spacing-md)', justifyContent: 'flex-end' }}>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => navigate('/student-dashboard')}
+              disabled={loading}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              variant="primary"
+              disabled={loading}
+            >
+              {loading ? 'Submitting...' : 'Submit Application'}
+            </Button>
           </div>
         </form>
-      </div>
-    </div>
+      </Card>
+    </DashboardLayout>
   );
 }
 

@@ -1,7 +1,10 @@
-import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { addCollege, deleteCollege, logoutUser } from '../../services/authService';
+import { DashboardLayout, DashboardSidebar, DashboardHeader } from '../../components/layout';
+import { Card, Button, Alert } from '../../components/common';
+import { FormInput, FormSelect } from '../../components/forms';
+import { useNavigate } from 'react-router-dom';
 
 const AdminDashboard = () => {
   const { user, logout } = useAuth();
@@ -9,6 +12,7 @@ const AdminDashboard = () => {
   const [collegeForm, setCollegeForm] = useState({ name: '', email: '', password: '', code: '', location: '' });
   const [collegeId, setCollegeId] = useState('');
   const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
   const handleLogout = async () => {
@@ -25,12 +29,13 @@ const AdminDashboard = () => {
     event.preventDefault();
     setLoading(true);
     setMessage('');
+    setError('');
     try {
       const response = await addCollege(collegeForm);
       setMessage(response.message || 'College added successfully');
       setCollegeForm({ name: '', email: '', password: '', code: '', location: '' });
-    } catch (error) {
-      setMessage(error.message || 'Failed to add college');
+    } catch (err) {
+      setError(err.message || 'Failed to add college');
     } finally {
       setLoading(false);
     }
@@ -40,51 +45,139 @@ const AdminDashboard = () => {
     event.preventDefault();
     setLoading(true);
     setMessage('');
+    setError('');
     try {
       const response = await deleteCollege(collegeId);
       setMessage(response.message || 'College deleted successfully');
       setCollegeId('');
-    } catch (error) {
-      setMessage(error.message || 'Failed to delete college');
+    } catch (err) {
+      setError(err.message || 'Failed to delete college');
     } finally {
       setLoading(false);
     }
   };
 
+  const sidebarItems = [
+    { id: 'dashboard', label: '📊 Dashboard', icon: '📊' },
+    { id: 'colleges', label: '🏫 Colleges', icon: '🏫' },
+    { id: 'users', label: '👥 Users', icon: '👥' },
+    { id: 'settings', label: '⚙️ Settings', icon: '⚙️' },
+  ];
+
+  const sidebar = (
+    <DashboardSidebar
+      items={sidebarItems}
+      activeItem="colleges"
+      onItemClick={() => {}}
+      brandName="Admin Panel"
+      brandSubtitle="System Management"
+      footer={
+        <Button
+          variant="danger"
+          className="btn-block"
+          onClick={handleLogout}
+        >
+          🚪 Logout
+        </Button>
+      }
+    />
+  );
+
+  const header = (
+    <DashboardHeader
+      title="College Management"
+      subtitle="Add and manage colleges in the system"
+      userInfo={{
+        name: user?.name || 'Admin',
+        role: 'Administrator',
+        avatar: '⚙️'
+      }}
+    />
+  );
+
   return (
-    <main className="page-shell">
-      <section className="dashboard-card max-w-6xl rounded-3xl p-8 md:p-10" style={{ display: 'grid', gap: '1rem' }}>
-        <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem' }}>
-          <div>
-            <p className="text-sm uppercase tracking-[0.25em] text-sky-200">Admin Panel</p>
-            <h1 className="text-3xl font-bold text-white">Admin Dashboard</h1>
-            <p className="text-slate-300">Welcome, {user?.name || 'Admin'} — manage colleges and remove them when needed.</p>
-          </div>
-          <button onClick={handleLogout} className="w-auto px-4">Logout</button>
-        </header>
+    <DashboardLayout sidebar={sidebar} header={header}>
+      {error && <Alert type="error" title="Error" children={error} />}
+      {message && <Alert type="success" title="Success" children={message} />}
 
-        <p className="text-slate-200"><strong>College management:</strong> add colleges and remove them when needed.</p>
-        {message && <div className="success-box">{message}</div>}
-
-        <div className="grid gap-4 md:grid-cols-2">
-          <form onSubmit={handleAddCollege} className="auth-form rounded-2xl border border-slate-700 bg-slate-900/80 p-5">
-            <h2>Add College</h2>
-            <input placeholder="College Name" value={collegeForm.name} onChange={(e) => setCollegeForm({ ...collegeForm, name: e.target.value })} required />
-            <input type="email" placeholder="College Email" value={collegeForm.email} onChange={(e) => setCollegeForm({ ...collegeForm, email: e.target.value })} required />
-            <input type="password" placeholder="Password" value={collegeForm.password} onChange={(e) => setCollegeForm({ ...collegeForm, password: e.target.value })} required />
-            <input placeholder="College Code" value={collegeForm.code} onChange={(e) => setCollegeForm({ ...collegeForm, code: e.target.value })} required />
-            <input placeholder="Location" value={collegeForm.location} onChange={(e) => setCollegeForm({ ...collegeForm, location: e.target.value })} required />
-            <button type="submit" disabled={loading}>{loading ? 'Saving…' : 'Add College'}</button>
+      <div className="grid-2">
+        {/* Add College Form */}
+        <Card header={<h3 style={{ margin: 0 }}>➕ Add College</h3>}>
+          <form onSubmit={handleAddCollege} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-lg)' }}>
+            <FormInput
+              label="College Name"
+              type="text"
+              placeholder="Enter college name"
+              value={collegeForm.name}
+              onChange={(e) => setCollegeForm({ ...collegeForm, name: e.target.value })}
+              required
+            />
+            <FormInput
+              label="College Email"
+              type="email"
+              placeholder="Enter college email"
+              value={collegeForm.email}
+              onChange={(e) => setCollegeForm({ ...collegeForm, email: e.target.value })}
+              required
+            />
+            <FormInput
+              label="College Code"
+              type="text"
+              placeholder="Enter college code"
+              value={collegeForm.code}
+              onChange={(e) => setCollegeForm({ ...collegeForm, code: e.target.value })}
+              required
+            />
+            <FormInput
+              label="Location"
+              type="text"
+              placeholder="Enter college location"
+              value={collegeForm.location}
+              onChange={(e) => setCollegeForm({ ...collegeForm, location: e.target.value })}
+              required
+            />
+            <FormInput
+              label="Password"
+              type="password"
+              placeholder="Set a password"
+              value={collegeForm.password}
+              onChange={(e) => setCollegeForm({ ...collegeForm, password: e.target.value })}
+              required
+            />
+            <Button type="submit" variant="primary" disabled={loading}>
+              {loading ? 'Adding...' : '➕ Add College'}
+            </Button>
           </form>
+        </Card>
 
-          <form onSubmit={handleDeleteCollege} className="auth-form rounded-2xl border border-slate-700 bg-slate-900/80 p-5">
-            <h2>Delete College</h2>
-            <input placeholder="College ID" value={collegeId} onChange={(e) => setCollegeId(e.target.value)} required />
-            <button type="submit" disabled={loading}>{loading ? 'Deleting…' : 'Delete College'}</button>
+        {/* Delete College Form */}
+        <Card header={<h3 style={{ margin: 0 }}>🗑️ Delete College</h3>}>
+          <form onSubmit={handleDeleteCollege} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-lg)' }}>
+            <FormInput
+              label="College ID"
+              type="text"
+              placeholder="Enter college ID to delete"
+              value={collegeId}
+              onChange={(e) => setCollegeId(e.target.value)}
+              required
+            />
+            <p className="text-secondary" style={{ fontSize: 'var(--font-size-sm)', marginTop: '0' }}>
+              ⚠️ This action cannot be undone. Please enter the college ID carefully.
+            </p>
+            <Button type="submit" variant="danger" disabled={loading}>
+              {loading ? 'Deleting...' : '🗑️ Delete College'}
+            </Button>
           </form>
-        </div>
-      </section>
-    </main>
+        </Card>
+      </div>
+
+      {/* Info Card */}
+      <Card header={<h3 style={{ margin: 0 }}>ℹ️ Information</h3>}>
+        <p className="text-secondary">
+          Use this panel to manage colleges in the system. You can add new colleges or remove existing ones. Each college will have its own login credentials and can manage its departments and teachers.
+        </p>
+      </Card>
+    </DashboardLayout>
   );
 };
 
